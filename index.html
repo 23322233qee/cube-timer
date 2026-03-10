@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>魔方计时器（10次均值/最快/日周月图）</title>
+    <meta name="theme-color" content="#0b1220" />
+    <link rel="stylesheet" href="./style.css" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="icon" href="./icons/icon.svg" />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  </head>
+  <body>
+    <div class="app">
+      <header class="header">
+        <div class="brand">
+          <div class="title">魔方计时器</div>
+          <div class="subtitle">空格开始/停止；记录10次；保存每日 Ao5 / 后5均值 / 最快</div>
+        </div>
+        <div class="header-actions">
+          <button id="btnSaveDay" class="btn primary" type="button">保存今日</button>
+          <button id="btnResetDay" class="btn" type="button">清空今日10次</button>
+        </div>
+      </header>
+
+      <main class="grid">
+        <section class="card timer-card">
+          <div class="timer">
+            <div class="timer-label" id="timerLabel">准备</div>
+            <div class="timer-value" id="timerValue">0.000</div>
+            <div class="timer-hint">
+              <kbd>Space</kbd> 开始/停止
+              <span class="sep">·</span>
+              <kbd>Esc</kbd> 取消本次
+              <span class="sep">·</span>
+              <kbd>Backspace</kbd> 删除最近一次
+            </div>
+          </div>
+          <div class="stats">
+            <div class="stat">
+              <div class="stat-k">前5平均（Ao5）</div>
+              <div class="stat-v" id="statFirst5">—</div>
+            </div>
+            <div class="stat">
+              <div class="stat-k">后5平均</div>
+              <div class="stat-v" id="statLast5">—</div>
+            </div>
+            <div class="stat">
+              <div class="stat-k">最快</div>
+              <div class="stat-v" id="statBest">—</div>
+            </div>
+          </div>
+          <div class="note">
+            说明：计满10次后会固定这10次用于统计；你也可以先计满10次再点“保存今日”。数据仅保存在本机浏览器。
+          </div>
+        </section>
+
+        <section class="card list-card">
+          <div class="card-title">
+            <div>今日10次</div>
+            <div class="muted" id="solvesCount">0 / 10</div>
+          </div>
+          <ol class="solves" id="solvesList"></ol>
+        </section>
+
+        <section class="card chart-card">
+          <div class="card-title">
+            <div>趋势对比</div>
+            <div class="tabs" role="tablist" aria-label="时间范围">
+              <button class="tab active" data-range="day" type="button">日</button>
+              <button class="tab" data-range="week" type="button">周</button>
+              <button class="tab" data-range="month" type="button">月</button>
+            </div>
+          </div>
+          <div class="chart-wrap">
+            <canvas id="trendChart"></canvas>
+          </div>
+          <div class="chart-actions">
+            <button id="btnExport" class="btn" type="button">导出数据（JSON）</button>
+            <button id="btnImport" class="btn" type="button">导入数据（JSON）</button>
+            <button id="btnClearAll" class="btn danger" type="button">清空全部历史</button>
+            <input id="fileInput" type="file" accept="application/json" hidden />
+          </div>
+          <div class="muted small">图表指标：Ao5（前5平均）、后5平均、最快（越低越好）。</div>
+        </section>
+      </main>
+    </div>
+
+    <script src="./app.js"></script>
+    <script>
+      if ("serviceWorker" in navigator) {
+        window.addEventListener("load", () => {
+          navigator.serviceWorker.register("./sw.js").catch(() => {});
+        });
+      }
+    </script>
+  </body>
+</html>
+
